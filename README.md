@@ -27,6 +27,8 @@ Scrolling is completely free. The hero is one normal viewport, not a scroll trac
 
 Expanded copy: a three-move craft section, the Edu and Abdul founding story from the Las Provincias interview, a real Google reviews section, and extra blocks on all four chapter pages. New copy carries `data-en` / `data-es` so the ES/EN toggle translates it too.
 
+Restored from the published site: the **Detrás del Mostrador / Meet Edu and Abdul** section with the photo of the two butchers and the **Cocido Pack** order button; the two original burger photos on the Cuts page; the three board product cards on the Jamón page; and the Abdul & Edu counter photo plus Desuflí jam and Laumarsol honey photos on the Pantry page. Those images are in `assets/restored/`.
+
 ## Implemented on top of the supplied build
 
 - Extracted all base64 media to files: 3.59 MB HTML → 66 KB, with images now cacheable and lazy-friendly.
