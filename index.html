@@ -165,23 +165,6 @@
         <div id="bar-top" class="absolute top-0 left-0 right-0 bg-obsidian/95 z-10 pointer-events-none transition-all duration-300" style="height: 4vh;"></div>
         <div id="bar-bottom" class="absolute bottom-0 left-0 right-0 bg-obsidian/95 z-10 pointer-events-none transition-all duration-300" style="height: 4vh;"></div>
 
-        <!-- Interactive Hotspots (Appear during Counter & Craft Beats) -->
-        <div id="hero-hotspots" class="absolute inset-0 pointer-events-none z-20 transition-opacity duration-500 opacity-0">
-          <button id="hotspot-cuts" type="button" data-item-id="chuleton" class="pointer-events-auto absolute left-[18%] sm:left-[30%] top-[52%] flex items-center gap-2.5 group">
-            <span class="w-4 h-4 rounded-full bg-gold border-2 border-ivory hotspot-pulse"></span>
-            <span class="px-3 py-1.5 rounded-full bg-obsidian/85 border border-gold/40 backdrop-blur-md text-xs text-ivory group-hover:border-gold transition">
-              <span class="text-gold font-medium" data-i18n="hsCutTitle">Daily Cuts</span> · <span class="text-muted" data-i18n="hsTap">+ Add</span>
-            </span>
-          </button>
-
-          <button id="hotspot-jamon" type="button" data-item-id="jamon" class="pointer-events-auto absolute right-[12%] sm:right-[24%] top-[42%] flex items-center gap-2.5 group">
-            <span class="w-4 h-4 rounded-full bg-gold border-2 border-ivory hotspot-pulse"></span>
-            <span class="px-3 py-1.5 rounded-full bg-obsidian/85 border border-gold/40 backdrop-blur-md text-xs text-ivory group-hover:border-gold transition">
-              <span class="text-gold font-medium" data-i18n="hsJamonTitle">Jamón Ibérico</span> · <span class="text-muted" data-i18n="hsTap">+ Add</span>
-            </span>
-          </button>
-        </div>
-
         <!-- Beat Narrative + Cinema Timeline HUD -->
         <div class="absolute inset-x-0 bottom-[5vh] z-30 px-5 sm:px-10 max-w-6xl mx-auto pointer-events-none">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -209,13 +192,9 @@
             </div>
           </div>
 
-          <!-- Cinema Scrubber Bar + Auto-Play Walkthrough Control -->
+          <!-- Cinema Scrubber Bar: the film loops on its own -->
           <div class="mt-5 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 pointer-events-auto">
             <div class="flex items-center gap-3">
-              <button id="cinema-play-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-goldLight transition">
-                <i id="cinema-play-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
-                <span id="cinema-play-label" data-i18n="autoPlay">Auto-Play Film</span>
-              </button>
               <span id="cinema-timecode" class="font-mono text-xs text-gold/90 tracking-widest">00:00 / 00:18</span>
             </div>
 
@@ -922,7 +901,7 @@
       page: 'home',
       category: 'all',
       bag: {},
-      autoPlay: false
+      autoPlay: true
     };
 
     const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1101,7 +1080,6 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('cinema-play-label').textContent = state.autoPlay ? dict.pausePlay : dict.autoPlay;
       updateOpenStatus();
       renderProducts();
       renderBag();
@@ -1215,10 +1193,6 @@
 
     function updateHeroHUD(forceText = false) {
       const p = currentP;
-      const hs = document.getElementById('hero-hotspots');
-      hs.classList.remove('opacity-0');
-      hs.style.pointerEvents = 'auto';
-
       document.getElementById('scroll-cue').style.opacity = '1';
       document.getElementById('cinema-scrubber-fill').style.width = `${(p * 100).toFixed(1)}%`;
 
@@ -1251,13 +1225,10 @@
       const dt = lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0;
       lastTick = now;
       if (state.page === 'home') {
-        /* The film plays on a timer only when asked. Page scroll never drives it. */
+        /* The film loops continuously. Page scroll never drives or stops it. */
         if (state.autoPlay && !REDUCED) {
-          filmP = Math.min(1, filmP + dt / 12);
-          if (filmP >= 1) {
-            state.autoPlay = false;
-            document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
-          }
+          filmP += dt / 12;
+          if (filmP >= 1) filmP -= 1;
         }
         targetP = filmP;
         currentP += (targetP - currentP) * 0.12;
@@ -1293,12 +1264,6 @@
         applyTranslations();
       });
 
-      document.getElementById('cinema-play-btn').addEventListener('click', () => {
-        if (!state.autoPlay && filmP >= 1) filmP = 0;
-        state.autoPlay = !state.autoPlay;
-        document.getElementById('cinema-play-label').textContent = state.autoPlay ? I18N[state.lang].pausePlay : I18N[state.lang].autoPlay;
-      });
-
       document.getElementById('category-tabs').addEventListener('click', e => {
         const btn = e.target.closest('.cat-tab');
         if (!btn) return;
@@ -1321,19 +1286,11 @@
         btn.addEventListener('click', () => addToBag(btn.getAttribute('data-quick-add')));
       });
 
-      document.getElementById('hero-hotspots').addEventListener('click', e => {
-        const btn = e.target.closest('[data-item-id]');
-        if (!btn) return;
-        addToBag(btn.getAttribute('data-item-id'));
-      });
-
       pills.forEach(pill => {
         pill.addEventListener('click', () => {
           /* Chapter pills select a frame inside the film; they never move the page. */
           filmP = Math.max(0, Math.min(1, parseFloat(pill.getAttribute('data-jump'))));
           currentP = filmP;
-          state.autoPlay = false;
-          document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
           renderCinemaFrame(currentP);
           updateHeroHUD(true);
         });

@@ -23,7 +23,7 @@ GitHub Pages: push `index.html` and `assets/` to the `main` branch, then **Setti
 
 The low-clarity embedded frames and product shots were replaced with the high-resolution set. The canvas cross-dissolve now holds each frame for two thirds of its beat instead of blending at 50/50, which removes the double-exposure blur.
 
-Scrolling is completely free. The hero is one normal viewport, not a scroll track, so one scroll reaches the counter section. The film is opt-in: **Play the film** runs the five-frame sequence on a 12-second timer inside the hero, page scroll never drives it, and chapter pills jump to a frame without moving the page. The **Visit & FAQ** link jumps straight to that page.
+Scrolling is completely free. The hero is one normal viewport, not a scroll track, so one scroll reaches the counter section. The five-frame film starts on load and loops continuously on a 12-second timer; there is no play button. Page scroll never drives or stops it. Chapter pills jump to a frame without moving the page, and the **Visit & FAQ** link jumps straight to that page. Under `prefers-reduced-motion` the film stays on its first frame. The distracting "Daily Cuts" and "Jamón Ibérico + Add" hotspots were removed from the hero.
 
 Expanded copy: a three-move craft section, the Edu and Abdul founding story from the Las Provincias interview, a real Google reviews section, and extra blocks on all four chapter pages. New copy carries `data-en` / `data-es` so the ES/EN toggle translates it too.
 
