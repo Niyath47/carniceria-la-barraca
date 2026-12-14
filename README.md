@@ -25,6 +25,8 @@ The low-clarity embedded frames and product shots were replaced with the high-re
 
 Scrolling is completely free. The hero is one normal viewport, not a scroll track, so one scroll reaches the counter section. The five-frame film starts on load and loops continuously on a 12-second timer; there is no play button. Page scroll never drives or stops it. Chapter pills jump to a frame without moving the page, and the **Visit & FAQ** link jumps straight to that page. Under `prefers-reduced-motion` the film stays on its first frame. The distracting "Daily Cuts" and "Jamón Ibérico + Add" hotspots were removed from the hero.
 
+Routing: each page has a real URL fragment (`#cuts`, `#jamon`, `#pantry`, `#visit`) pushed with the History API. Browser Back and Forward work, refresh restores the page, and chapter links are shareable. A direct load of `/#jamon` opens the Jamón page.
+
 Expanded copy: a three-move craft section, the Edu and Abdul founding story from the Las Provincias interview, a real Google reviews section, and extra blocks on all four chapter pages. New copy carries `data-en` / `data-es` so the ES/EN toggle translates it too.
 
 Restored from the published site: the **Detrás del Mostrador / Meet Edu and Abdul** section with the photo of the two butchers and the **Cocido Pack** order button; the two original burger photos on the Cuts page; the three board product cards on the Jamón page; and the Abdul & Edu counter photo plus Desuflí jam and Laumarsol honey photos on the Pantry page. Those images are in `assets/restored/`.

@@ -915,7 +915,15 @@
       window.__toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
     }
 
-    function switchPage(pageName) {
+    const PAGE_NAMES = ['home', 'cuts', 'jamon', 'pantry', 'visit'];
+
+    function pageFromHash() {
+      const name = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      return PAGE_NAMES.indexOf(name) >= 0 ? name : 'home';
+    }
+
+    function switchPage(pageName, push = true) {
+      if (PAGE_NAMES.indexOf(pageName) < 0) pageName = 'home';
       state.page = pageName;
       document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
       const target = document.getElementById(`page-${pageName}`);
@@ -930,8 +938,22 @@
       });
 
       document.getElementById('mobile-nav').classList.add('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: push ? 'smooth' : 'auto' });
+
+      /* A real URL per page: Back/Forward work, refresh restores the page,
+         and a chapter can be shared or bookmarked. */
+      if (push) {
+        const url = pageName === 'home'
+          ? window.location.pathname + window.location.search
+          : '#' + pageName;
+        window.history.pushState({ page: pageName }, '', url);
+      }
     }
+
+    window.addEventListener('popstate', () => switchPage(pageFromHash(), false));
+    window.addEventListener('hashchange', () => {
+      if (pageFromHash() !== state.page) switchPage(pageFromHash(), false);
+    });
 
     function updateOpenStatus() {
       const badge = document.getElementById('open-badge');
@@ -1248,6 +1270,7 @@
       if (window.lucide) window.lucide.createIcons();
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
+      switchPage(pageFromHash(), false);
       applyTranslations();
       requestAnimationFrame(tick);
 
