@@ -1,0 +1,42 @@
+# Carnicería La Barraca — cinematic site
+
+Five-page cinematic walkthrough with a working counter order flow, bilingual ES/EN, live opening status, and WhatsApp checkout.
+
+## Run locally
+
+Any static server from this folder, then open `index.html`:
+
+```bash
+npx serve .
+```
+
+## Deploy
+
+GitHub Pages: push `index.html` and `assets/` to the `main` branch, then **Settings → Pages → Deploy from a branch → main / root**.
+
+## What is here
+
+- `index.html` — all markup, styles and app logic (66 KB)
+- `assets/media/` — five cinematic frames extracted from the original single-file version
+- `assets/new/` — thirteen high-resolution WebP product and board photographs supplied by the client, max 1800 px
+- `assets/` — the six original clean photographs
+
+The low-clarity embedded frames and product shots were replaced with the high-resolution set. The canvas cross-dissolve now holds each frame for two thirds of its beat instead of blending at 50/50, which removes the double-exposure blur.
+
+Expanded copy: a three-move craft section, the Edu and Abdul founding story from the Las Provincias interview, a real Google reviews section, and extra blocks on all four chapter pages. New copy carries `data-en` / `data-es` so the ES/EN toggle translates it too.
+
+## Implemented on top of the supplied build
+
+- Extracted all base64 media to files: 3.59 MB HTML → 66 KB, with images now cacheable and lazy-friendly.
+- Removed unsupported "dry-aged" product claims; wording now matches the verified research.
+- `document.documentElement.lang` follows the ES/EN toggle.
+- Order bag persists in `localStorage` across reloads.
+- Autoplay and dust particles are disabled under `prefers-reduced-motion`.
+- Added a meta description, an inline SVG favicon, a skip link, and `ButcherShop` JSON-LD with real address, phone, hours, coordinates and Instagram.
+
+## Known gaps
+
+- The hero is a five-frame canvas cross-dissolve with zoom, not true video. If real footage or the enhanced Gemini clip arrives, it should replace the frame sequence.
+- JS-swapped page views mean search engines see mostly the home view. Real per-chapter URLs or static pages are the next SEO step.
+- Tailwind and Lucide still load from CDNs (the zero-build tradeoff). A compiled CSS build would remove the production console warning.
+- Instagram reels are still not pulled; the login handoff timed out.
