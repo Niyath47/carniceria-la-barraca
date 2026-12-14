@@ -95,10 +95,6 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* The film is optional. On a phone its scroll track is shorter still. */
-    @media (max-width: 640px) {
-      #hero-world { height: 200vh !important; }
-    }
   </style>
 </head>
 <body class="bg-obsidian text-ivory antialiased selection:bg-gold selection:text-obsidian">
@@ -159,8 +155,8 @@
   <!-- PAGE 1: HOME (HEAVY 600vh CANVAS CINEMATIC VIDEO SCROLL)               -->
   <!-- ===================================================================== -->
   <main id="page-home" class="page-view active">
-    <section id="hero-world" class="relative h-[260vh]">
-      <div class="sticky top-0 h-screen w-full overflow-hidden bg-obsidian">
+    <section id="hero-world" class="relative min-h-screen">
+      <div class="relative h-screen w-full overflow-hidden bg-obsidian">
 
         <!-- 60FPS HTML5 Canvas Video-Scroll Engine -->
         <canvas id="cinema-canvas" class="absolute inset-0 w-full h-full block"></canvas>
@@ -216,7 +212,6 @@
           <!-- Cinema Scrubber Bar + Auto-Play Walkthrough Control -->
           <div class="mt-5 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 pointer-events-auto">
             <div class="flex items-center gap-3">
-              <button id="skip-film" type="button" class="px-3.5 py-1.5 rounded-full border border-gold/60 text-ivory text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold/10 transition" data-en="Skip the film" data-es="Saltar el vídeo">Skip the film</button>
               <button id="cinema-play-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-goldLight transition">
                 <i id="cinema-play-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
                 <span id="cinema-play-label" data-i18n="autoPlay">Auto-Play Film</span>
@@ -638,9 +633,9 @@
         ch2: '02 · Counter',
         ch3: '03 · The Craft',
         ch4: '04 · La Barraca',
-        autoPlay: 'Auto-Play Film',
-        pausePlay: 'Pause Film',
-        scrollCue: 'Scroll to step inside',
+        autoPlay: 'Play the film',
+        pausePlay: 'Pause film',
+        scrollCue: 'Scroll freely',
         counterKicker: 'Interactive Counter · Pickup in Catarroja',
         counterTitle: 'Build Your Counter Order',
         counterSub: 'Select your cuts, house burgers, hand-sliced jamón, or aperitivo pairings. Send your list straight to Edu & Abdul on WhatsApp for fast counter pickup.',
@@ -719,9 +714,9 @@
         ch2: '02 · Mostrador',
         ch3: '03 · El Corte',
         ch4: '04 · La Barraca',
-        autoPlay: 'Reproducir',
-        pausePlay: 'Pausar',
-        scrollCue: 'Desliza para entrar',
+        autoPlay: 'Ver el vídeo',
+        pausePlay: 'Pausar vídeo',
+        scrollCue: 'Desliza libremente',
         counterKicker: 'Mostrador Interactivo · Recogida en Catarroja',
         counterTitle: 'Prepara tu Encargo',
         counterSub: 'Elige tus cortes, hamburguesas artesanales, jamón al corte o acompañamientos para tu aperitivo y envíalo por WhatsApp a Edu y Abdul.',
@@ -1072,6 +1067,8 @@
     const pills = Array.from(document.querySelectorAll('.chapter-pill'));
     let currentP = 0;
     let targetP = 0;
+    let filmP = 0;
+    let lastTick = 0;
     let lastBeatIdx = -1;
 
     function resizeCanvas() {
@@ -1152,27 +1149,13 @@
       ctx.fillRect(0, 0, cw, ch);
     }
 
-    function computeScrollProgress() {
-      if (state.page !== 'home') return 0;
-      const hero = document.getElementById('hero-world');
-      const rect = hero.getBoundingClientRect();
-      const maxScroll = hero.offsetHeight - window.innerHeight;
-      if (maxScroll <= 0) return 0;
-      return Math.min(1, Math.max(0, -rect.top / maxScroll));
-    }
-
     function updateHeroHUD(forceText = false) {
       const p = currentP;
       const hs = document.getElementById('hero-hotspots');
-      if (p >= 0.22 && p <= 0.78) {
-        hs.classList.remove('opacity-0');
-        hs.style.pointerEvents = 'auto';
-      } else {
-        hs.classList.add('opacity-0');
-        hs.style.pointerEvents = 'none';
-      }
+      hs.classList.remove('opacity-0');
+      hs.style.pointerEvents = 'auto';
 
-      document.getElementById('scroll-cue').style.opacity = p > 0.86 ? '0' : '1';
+      document.getElementById('scroll-cue').style.opacity = '1';
       document.getElementById('cinema-scrubber-fill').style.width = `${(p * 100).toFixed(1)}%`;
 
       const sec = Math.round(p * 18);
@@ -1200,19 +1183,19 @@
     }
 
     function tick() {
+      const now = performance.now();
+      const dt = lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0;
+      lastTick = now;
       if (state.page === 'home') {
+        /* The film plays on a timer only when asked. Page scroll never drives it. */
         if (state.autoPlay && !REDUCED) {
-          const hero = document.getElementById('hero-world');
-          const maxScroll = hero.offsetHeight - window.innerHeight;
-          const nextY = window.scrollY + maxScroll / (18 * 60);
-          if (nextY >= hero.offsetTop + maxScroll) {
+          filmP = Math.min(1, filmP + dt / 12);
+          if (filmP >= 1) {
             state.autoPlay = false;
             document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
-          } else {
-            window.scrollTo(0, nextY);
           }
         }
-        targetP = computeScrollProgress();
+        targetP = filmP;
         currentP += (targetP - currentP) * 0.12;
         if (Math.abs(targetP - currentP) < 0.0005) currentP = targetP;
         renderCinemaFrame(currentP);
@@ -1247,24 +1230,9 @@
       });
 
       document.getElementById('cinema-play-btn').addEventListener('click', () => {
+        if (!state.autoPlay && filmP >= 1) filmP = 0;
         state.autoPlay = !state.autoPlay;
         document.getElementById('cinema-play-label').textContent = state.autoPlay ? I18N[state.lang].pausePlay : I18N[state.lang].autoPlay;
-      });
-
-      /* Free scrolling wins: a visitor can leave the film at any moment. */
-      function stopAutoPlay() {
-        if (!state.autoPlay) return;
-        state.autoPlay = false;
-        document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
-      }
-      ['wheel', 'touchstart', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, stopAutoPlay, { passive: true });
-      });
-      document.getElementById('skip-film').addEventListener('click', () => {
-        stopAutoPlay();
-        document.getElementById('counter-section').scrollIntoView({
-          behavior: REDUCED ? 'auto' : 'smooth', block: 'start'
-        });
       });
 
       document.getElementById('category-tabs').addEventListener('click', e => {
@@ -1297,12 +1265,13 @@
 
       pills.forEach(pill => {
         pill.addEventListener('click', () => {
+          /* Chapter pills select a frame inside the film; they never move the page. */
+          filmP = Math.max(0, Math.min(1, parseFloat(pill.getAttribute('data-jump'))));
+          currentP = filmP;
           state.autoPlay = false;
           document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
-          const jump = parseFloat(pill.getAttribute('data-jump'));
-          const hero = document.getElementById('hero-world');
-          const y = hero.offsetTop + jump * (hero.offsetHeight - window.innerHeight);
-          window.scrollTo({ top: y, behavior: 'smooth' });
+          renderCinemaFrame(currentP);
+          updateHeroHUD(true);
         });
       });
 
