@@ -95,6 +95,10 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* The film is optional. On a phone its scroll track is shorter still. */
+    @media (max-width: 640px) {
+      #hero-world { height: 200vh !important; }
+    }
   </style>
 </head>
 <body class="bg-obsidian text-ivory antialiased selection:bg-gold selection:text-obsidian">
@@ -155,7 +159,7 @@
   <!-- PAGE 1: HOME (HEAVY 600vh CANVAS CINEMATIC VIDEO SCROLL)               -->
   <!-- ===================================================================== -->
   <main id="page-home" class="page-view active">
-    <section id="hero-world" class="relative h-[600vh]">
+    <section id="hero-world" class="relative h-[260vh]">
       <div class="sticky top-0 h-screen w-full overflow-hidden bg-obsidian">
 
         <!-- 60FPS HTML5 Canvas Video-Scroll Engine -->
@@ -205,12 +209,14 @@
               <button type="button" data-jump="0.28" class="chapter-pill px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] border border-white/15 bg-obsidian/65 text-muted hover:text-ivory transition" data-i18n="ch2">02 · Counter</button>
               <button type="button" data-jump="0.58" class="chapter-pill px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] border border-white/15 bg-obsidian/65 text-muted hover:text-ivory transition" data-i18n="ch3">03 · The Craft</button>
               <button type="button" data-jump="0.90" class="chapter-pill px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] border border-white/15 bg-obsidian/65 text-muted hover:text-ivory transition" data-i18n="ch4">04 · La Barraca</button>
+              <button type="button" data-page="visit" class="page-link px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] border border-gold/60 text-gold hover:bg-gold/10 transition" data-en="05 · Visit &amp; FAQ" data-es="05 · Visita y FAQ">05 · Visit &amp; FAQ</button>
             </div>
           </div>
 
           <!-- Cinema Scrubber Bar + Auto-Play Walkthrough Control -->
           <div class="mt-5 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 pointer-events-auto">
             <div class="flex items-center gap-3">
+              <button id="skip-film" type="button" class="px-3.5 py-1.5 rounded-full border border-gold/60 text-ivory text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold/10 transition" data-en="Skip the film" data-es="Saltar el vídeo">Skip the film</button>
               <button id="cinema-play-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-goldLight transition">
                 <i id="cinema-play-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
                 <span id="cinema-play-label" data-i18n="autoPlay">Auto-Play Film</span>
@@ -1243,6 +1249,22 @@
       document.getElementById('cinema-play-btn').addEventListener('click', () => {
         state.autoPlay = !state.autoPlay;
         document.getElementById('cinema-play-label').textContent = state.autoPlay ? I18N[state.lang].pausePlay : I18N[state.lang].autoPlay;
+      });
+
+      /* Free scrolling wins: a visitor can leave the film at any moment. */
+      function stopAutoPlay() {
+        if (!state.autoPlay) return;
+        state.autoPlay = false;
+        document.getElementById('cinema-play-label').textContent = I18N[state.lang].autoPlay;
+      }
+      ['wheel', 'touchstart', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, stopAutoPlay, { passive: true });
+      });
+      document.getElementById('skip-film').addEventListener('click', () => {
+        stopAutoPlay();
+        document.getElementById('counter-section').scrollIntoView({
+          behavior: REDUCED ? 'auto' : 'smooth', block: 'start'
+        });
       });
 
       document.getElementById('category-tabs').addEventListener('click', e => {

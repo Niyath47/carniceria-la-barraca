@@ -23,6 +23,8 @@ GitHub Pages: push `index.html` and `assets/` to the `main` branch, then **Setti
 
 The low-clarity embedded frames and product shots were replaced with the high-resolution set. The canvas cross-dissolve now holds each frame for two thirds of its beat instead of blending at 50/50, which removes the double-exposure blur.
 
+Scrolling is free: the film track is 260vh on desktop and 200vh on phones, a **Skip the film** button jumps straight to the counter, a **Visit & FAQ** link jumps to the visit page from inside the hero, and any wheel, touch or key input cancels autoplay immediately.
+
 Expanded copy: a three-move craft section, the Edu and Abdul founding story from the Las Provincias interview, a real Google reviews section, and extra blocks on all four chapter pages. New copy carries `data-en` / `data-es` so the ES/EN toggle translates it too.
 
 ## Implemented on top of the supplied build
